@@ -86,7 +86,7 @@ public class PartyMenu {
         for (String variant : new String[]{"", "_hunger"}) {
             for (String shape : new String[]{"empty", "half", "full"}) {
                 map.put(shape + variant,
-                        ResourceLocation.withDefaultNamespace("hud/food_" + shape + variant));
+                        ResourceLocation.withDefaultNamespace("textures/gui/sprites/hud/food_" + shape + variant + ".png"));
             }
         }
         FOOD_ICONS = Map.copyOf(map);
@@ -341,26 +341,18 @@ public class PartyMenu {
 
         int baseY = STARTING_Y + 19;
 
-        RenderSystem.disableCull(); // Require as we flip the canvas with a negative scale later
-        RenderSystem.enableBlend();
         for (int i = 0; i < 10; i++) {
-            int localX = STARTING_X + 26 + i * (ICON_SIZE - 1) + ICON_SIZE;
+            int localX = STARTING_X + 26 + i * (ICON_SIZE - 1);
             int localY = baseY;
             if (shaking) localY += SHAKE_ANIM_RANDOM.nextInt(3) - 1;
-            graphics.pose().pushPose();
-            graphics.pose().translate((float)localX, (float)localY, 0);
-            graphics.pose().scale(-1f, 1f, 1f);
-            graphics.blitSprite(FOOD_ICONS.get("empty" + variant), 0, 0, ICON_SIZE, ICON_SIZE);
+            graphics.blit(FOOD_ICONS.get("empty" + variant), localX, localY, ICON_SIZE, ICON_SIZE, 9, 0, -9, 9, 9, 9);
 
             if (i * 2 + 1 < food) {
-                graphics.blitSprite(FOOD_ICONS.get("full" + variant), 0, 0, ICON_SIZE, ICON_SIZE);
+                graphics.blit(FOOD_ICONS.get("full" + variant), localX, localY, ICON_SIZE, ICON_SIZE, 9, 0, -9, 9, 9, 9);
             } else if (i * 2 + 1 == food) {
-                graphics.blitSprite(FOOD_ICONS.get("half" + variant), 0, 0, ICON_SIZE, ICON_SIZE);
+                graphics.blit(FOOD_ICONS.get("half" + variant), localX, localY, ICON_SIZE, ICON_SIZE, 9, 0, -9, 9, 9, 9);
             }
-            graphics.pose().popPose();
         }
-        RenderSystem.disableBlend();
-        RenderSystem.enableCull();
     }
 
     private static void drawEffect(GuiGraphics graphics, MobEffectInstance effect, int position){
