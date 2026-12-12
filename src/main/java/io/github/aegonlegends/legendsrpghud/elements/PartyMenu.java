@@ -411,18 +411,37 @@ public class PartyMenu {
             debuffs = prioritizeEffects(effectLists.debuffs(), List.of(MobEffects.POISON, MobEffects.WITHER));
         neutrals = effectLists.neutrals();
 
-        int i;
-        for(i=0; i < BUFF_PRIORITY_SLOTS && i < buffs.size(); i++) {
-            effects.add(buffs.get(i));
+        int buffIterator;
+        int debuffIterator;
+        int neutralIterator;
+
+        for(buffIterator=0; buffIterator < BUFF_PRIORITY_SLOTS && buffIterator < buffs.size(); buffIterator++) {
+            effects.add(buffs.get(buffIterator));
         }
-        for(i=0; i < DEBUFF_PRIORITY_SLOTS && i < debuffs.size(); i++) {
-            effects.add(debuffs.get(i));
+        for(debuffIterator=0; debuffIterator < DEBUFF_PRIORITY_SLOTS && debuffIterator < debuffs.size(); debuffIterator++) {
+            effects.add(debuffs.get(debuffIterator));
         }
-        for(i=0; i + effects.size() < MAX_EFFECTS && i < neutrals.size(); i++) {
-            effects.add(neutrals.get(i));
+        for(neutralIterator=0; neutralIterator + effects.size() < MAX_EFFECTS && neutralIterator < neutrals.size(); neutralIterator++) {
+            effects.add(neutrals.get(neutralIterator));
         }
 
-        for (i = 0; i < effects.size(); i++) {
+        while(effects.size() < MAX_EFFECTS) {
+            if(buffIterator < buffs.size()){
+                effects.add(buffs.get(buffIterator));
+                buffIterator++;
+            } else if(debuffIterator < debuffs.size()){
+                effects.add(debuffs.get(debuffIterator));
+                debuffIterator++;
+            } else if(neutralIterator < neutrals.size()){
+                effects.add(neutrals.get(neutralIterator));
+                neutralIterator++;
+            }
+            else{
+                break;
+            }
+        }
+
+        for (int i = 0; i < effects.size(); i++) {
             drawEffect(graphics, effects.get(i), i);
         }
     }
