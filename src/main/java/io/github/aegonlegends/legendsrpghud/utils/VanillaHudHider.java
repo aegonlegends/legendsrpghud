@@ -22,7 +22,8 @@ public class VanillaHudHider {
                 || layer.equals(VanillaGuiLayers.VEHICLE_HEALTH)
                 || layer.equals(VanillaGuiLayers.FOOD_LEVEL)
                 || layer.equals(VanillaGuiLayers.EFFECTS)
-                || layer.equals(VanillaGuiLayers.EXPERIENCE_LEVEL)) {
+                || layer.equals(VanillaGuiLayers.EXPERIENCE_LEVEL)
+                || layer.equals(VanillaGuiLayers.AIR_LEVEL)) {
             event.setCanceled(true);
         }
     }

@@ -40,6 +40,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import javax.annotation.Nullable;
 import java.util.*;
 
+import static net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE;
+
 @EventBusSubscriber(modid = LegendsRPGHUDClient.MODID, value = Dist.CLIENT)
 public class PartyMenu {
 
@@ -92,7 +94,16 @@ public class PartyMenu {
         }
         FOOD_ICONS = Map.copyOf(map);
     }
+    private static final Map<String, ResourceLocation> AIR_ICONS;
+    static {
+        Map<String, ResourceLocation> map = new HashMap<>();
+        for (String variant : new String[]{"", "_bursting"}) {
+            map.put(variant, ResourceLocation.withDefaultNamespace("hud/air" + variant));
+        }
+        AIR_ICONS = Map.copyOf(map);
+    }
     private static final HealthTracker HealthData = new HealthTracker();
+    private static AirTracker AirData;
 
     private static final int MAX_EFFECTS = 3;
     private static final int DEBUFF_PRIORITY_SLOTS = 2;
@@ -111,7 +122,14 @@ public class PartyMenu {
                 });
     }
 
+    private static boolean shouldDrawAir(LivingEntity entity) {
+        return entity.isEyeInFluidType(WATER_TYPE.value()) || entity.getAirSupply() < entity.getMaxAirSupply();
+    }
+
     private static void drawPlayer(GuiGraphics graphics) {
+        LivingEntity player = PlayerHandler.getPlayerEntity();
+        if(player == null) return;
+
         HPBarData data = getHPInfo();
         int heartCount = data != null ? data.heartCount : 0;
         if (heartCount > 20) heartCount = 20;
@@ -123,7 +141,10 @@ public class PartyMenu {
         drawLevelAndName(graphics);
         drawEffects(graphics);
         drawHPBar(graphics);
-        drawFood(graphics);
+        if(shouldDrawAir(player))
+            drawAir(graphics);
+        else
+            drawFood(graphics);
     }
 
     private static void drawPet(GuiGraphics graphics) {
@@ -399,6 +420,33 @@ public class PartyMenu {
         }
     }
 
+    private static void drawAir(GuiGraphics graphics) {
+        LivingEntity player = PlayerHandler.getPlayerEntity();
+        if (player == null) return;
+
+        if(AirData == null){
+            AirData = new AirTracker(player);
+        }
+        AirData.update();
+        int airSupply = AirData.air();
+        int previousAir = AirData.previousAir();
+        int max = Mth.ceil(player.getMaxAirSupply() / 30f);
+        boolean popping = AirData.isPopping();
+
+        int baseY = STARTING_Y + 19 + extraY;
+        for (int i = 0; i < max; i++) {
+            int localX = STARTING_X + 26 + i * (ICON_SIZE - 1);
+            if(i < Math.min(airSupply, previousAir)){
+                graphics.blitSprite(AIR_ICONS.get(""), localX, baseY, ICON_SIZE, ICON_SIZE);
+            }
+            else if(i < Math.max(airSupply, previousAir)){
+                String sprite = popping ? "" : "_bursting";
+                graphics.blitSprite(AIR_ICONS.get(sprite), localX, baseY, ICON_SIZE, ICON_SIZE);
+                }
+            else break;
+            }
+        }
+
     private static void drawEffect(GuiGraphics graphics, MobEffectInstance effect, int position){
         int localX = STARTING_X + 102;
         int localY = STARTING_Y + 10 + extraY;
@@ -503,9 +551,20 @@ public class PartyMenu {
     }
 
     @SubscribeEvent
-    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) { HealthData.reset(); }
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        HealthData.reset();
+        AirData = null;
+    }
+
     @SubscribeEvent
-    public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) { HealthData.reset(); }
+    public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {
+        HealthData.reset();
+        AirData = null;
+    }
+
     @SubscribeEvent
-    public static void onRespawn(ClientPlayerNetworkEvent.Clone event) { HealthData.reset(); }
+    public static void onRespawn(ClientPlayerNetworkEvent.Clone event) {
+        HealthData.reset();
+        AirData = null;
+    }
 }
