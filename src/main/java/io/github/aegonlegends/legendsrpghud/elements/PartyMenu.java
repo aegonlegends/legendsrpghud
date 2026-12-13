@@ -115,7 +115,7 @@ public class PartyMenu {
         HPBarData data = getHPInfo();
         int heartCount = data != null ? data.heartCount : 0;
         if (heartCount > 20) heartCount = 20;
-        int extraHeight = Mth.floor(heartCount / 10f) * (ICON_SIZE - 1) -2;
+        int extraHeight = Mth.floor((heartCount - 1) / 10f) * (ICON_SIZE - 1) -2;
         if (heartCount <= 10) extraHeight = 0;
 
         drawBackground(graphics, 0, extraHeight);
@@ -341,7 +341,7 @@ public class PartyMenu {
         }
         RenderSystem.disableBlend();
 
-        if(heartCount > 10) extraY += Mth.floor(heartCount / 10f) * (ICON_SIZE - 1) - 2;
+        if(heartCount > 10) extraY += Mth.floor((heartCount - 1) / 10f) * (ICON_SIZE - 1) -2;
     }
     private static void drawPetHPBar(GuiGraphics graphics, LivingEntity pet){
         int baseY = STARTING_Y + 9 + 27 + extraY;
