@@ -98,23 +98,32 @@ public class PartyMenu {
     private static final int DEBUFF_PRIORITY_SLOTS = 2;
     private static final int BUFF_PRIORITY_SLOTS = 1;
 
+    private static int extraY;
+
     @SubscribeEvent
     public static void drawMenu(RegisterGuiLayersEvent event) {
         event.registerAboveAll(
                 ResourceLocation.fromNamespaceAndPath(LegendsRPGHUDClient.MODID, "party_menu"),
                 (graphics, deltaTracker) -> {
+                    extraY = 0;
                     drawPlayer(graphics);
                     drawPet(graphics);
                 });
     }
 
     private static void drawPlayer(GuiGraphics graphics) {
-        drawBackground(graphics, 0);
+        HPBarData data = getHPInfo();
+        int heartCount = data != null ? data.heartCount : 0;
+        if (heartCount > 20) heartCount = 20;
+        int extraHeight = Mth.floor(heartCount / 10f) * (ICON_SIZE - 1) -2;
+        if (heartCount <= 10) extraHeight = 0;
+
+        drawBackground(graphics, 0, extraHeight);
         drawFace(graphics);
         drawLevelAndName(graphics);
+        drawEffects(graphics);
         drawHPBar(graphics);
         drawFood(graphics);
-        drawEffects(graphics);
     }
 
     private static void drawPet(GuiGraphics graphics) {
@@ -126,7 +135,7 @@ public class PartyMenu {
         drawPetHPBar(graphics, pet);
     }
 
-    private static void drawBackground(GuiGraphics graphics, int i, boolean petBar) {
+    private static void drawBackground(GuiGraphics graphics, int i, boolean petBar, int extraHeight) {
         int texW = 128;
         int texH = 64;
         int cropW = 0;
@@ -139,12 +148,18 @@ public class PartyMenu {
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        graphics.blit(BACKGROUND, STARTING_X, STARTING_Y + (28 * i),
-                (texW - cropW) + extraW, texH - cropH,
+        graphics.blit(BACKGROUND, STARTING_X, STARTING_Y + (28 * i) + extraY,
+                (texW - cropW) + extraW, texH - cropH + extraHeight,
                 (float) cropW, (float) cropH,
                 texW - cropW, texH - cropH,
                 texW, texH);
         RenderSystem.disableBlend();
+    }
+    private static void drawBackground(GuiGraphics graphics, int i, boolean petBar) {
+        drawBackground(graphics, i, petBar, 0);
+    }
+    private static void drawBackground(GuiGraphics graphics, int i, int extraHeight) {
+        drawBackground(graphics, i, false, extraHeight);
     }
     private static void drawBackground(GuiGraphics graphics, int i) {
         drawBackground(graphics, i, false);
@@ -157,7 +172,7 @@ public class PartyMenu {
     private static void drawFace(GuiGraphics graphics) {
         PlayerSkin skin = PlayerHandler.getPlayerSkin();
         if(skin == null) return;
-        PlayerFaceRenderer.draw(graphics, skin, STARTING_X +3, STARTING_Y +4, 20);
+        PlayerFaceRenderer.draw(graphics, skin, STARTING_X +3, STARTING_Y +4 + extraY, 20);
     }
     private static void drawPetFace(GuiGraphics graphics, Entity pet) {
         Item itemForIcon;
@@ -168,7 +183,7 @@ public class PartyMenu {
         if (itemForIcon == null) return;
 
         graphics.pose().pushPose();
-        graphics.pose().translate((float)STARTING_X + 19, (float)STARTING_Y + 30, 0);
+        graphics.pose().translate((float)STARTING_X + 19, (float)STARTING_Y + 30 + extraY, 0);
         graphics.pose().scale(1, 1, 1);
         graphics.renderItem(new ItemStack(itemForIcon), 0, 0);
         graphics.pose().popPose();
@@ -185,7 +200,7 @@ public class PartyMenu {
         MutableComponent playerLevelText = Component.literal("Lv " + playerLevel + " ").withStyle(ChatFormatting.ITALIC);
 
         graphics.pose().pushPose();
-        graphics.pose().translate((float)STARTING_X +28, (float)STARTING_Y +2, 0);
+        graphics.pose().translate((float)STARTING_X +28, (float)STARTING_Y +2 +extraY, 0);
         graphics.pose().scale(0.75f, 0.75f, 1.0f);
 
         graphics.drawString(font, playerLevelText.append(playerNameText),0,0, 0xFFFFFFFF);
@@ -200,7 +215,7 @@ public class PartyMenu {
         MutableComponent playerNameText = Component.literal(name);
 
         graphics.pose().pushPose();
-        graphics.pose().translate((float)STARTING_X +27+11, (float)STARTING_Y + 2 + 28, 0);
+        graphics.pose().translate((float)STARTING_X +27+11, (float)STARTING_Y + 2 + 28 + extraY, 0);
         graphics.pose().scale(0.75f, 0.75f, 1.0f);
 
         graphics.drawString(font,playerNameText,0,0, 0xFFFFFFFF);
@@ -285,17 +300,32 @@ public class PartyMenu {
 
         return new HPBarData(hearts, regenAnimHeartIndex, lowHealth, blinking, new HealthTracker.HealthData((int) currentHealth, (int) previousHealth, absorption), heartPrefix);
     }
+    private static HPBarData getHPInfo(LivingEntity pet){
+        float maxHealth = pet.getMaxHealth();
+        float currentHealth = pet.getHealth();
+
+        // Low HP Shake
+        int tick = pet.tickCount;
+        boolean lowHealth = Mth.ceil(currentHealth) <= 4;
+        SHAKE_ANIM_RANDOM.setSeed(tick * 312871L);
+
+        int hearts = Mth.ceil(maxHealth / 2f);
+        int absorption = Mth.ceil(pet.getAbsorptionAmount());
+
+        return new HPBarData(hearts, -1, lowHealth, false, new HealthTracker.HealthData((int) currentHealth, 0, absorption), "");
+    }
 
     private static void drawHPBar(GuiGraphics graphics) {
         HPBarData data = getHPInfo();
         if (data == null) return;
 
-        int baseY = STARTING_Y + 9;
+        int baseY = STARTING_Y + 9 + extraY;
         RenderSystem.enableBlend();
-        // TODO: Properly handle Max HP above 20.
-        for (int i = 0; i < data.heartCount; i++) {
-            int localX = STARTING_X + 26 + i * (ICON_SIZE - 1);
-            int localY = baseY;
+        // TODO: Properly handle Max HP above 40 (20 hearts).
+        int heartCount = Math.min(data.heartCount, 20);
+        for (int i = 0; i < heartCount; i++) {
+            int localX = STARTING_X + 26 + (i % 10) * (ICON_SIZE - 1) + Mth.floor(i / 10f) * 4;
+            int localY = baseY + Mth.floor(i / 10f) * (ICON_SIZE - 1);
             if (data.isLowHealth) localY += SHAKE_ANIM_RANDOM.nextInt(2);
             if (i == data.regenAnimationHeartIndex) localY -= 2;
 
@@ -310,34 +340,25 @@ public class PartyMenu {
                     );
         }
         RenderSystem.disableBlend();
+
+        if(heartCount > 10) extraY += Mth.floor(heartCount / 10f) * (ICON_SIZE - 1) - 2;
     }
     private static void drawPetHPBar(GuiGraphics graphics, LivingEntity pet){
-        float maxHealth = pet.getMaxHealth();
-        float currentHealth = pet.getHealth();
+        int baseY = STARTING_Y + 9 + 27 + extraY;
+        HPBarData data = getHPInfo(pet);
+        int heartCount = Math.min(data.heartCount, 40);
 
-        // Low HP Shake
-        int tick = pet.tickCount;
-        boolean lowHealth = Mth.ceil(currentHealth) <= 4;
-        SHAKE_ANIM_RANDOM.setSeed(tick * 312871L);
-
-        int hearts = Mth.ceil(maxHealth / 2f);
-        int absorption = Mth.ceil(pet.getAbsorptionAmount());
-
-        int baseY = STARTING_Y + 9 + 27;
-        RenderSystem.disableCull(); // Require as we flip the canvas with a negative scale later
         RenderSystem.enableBlend();
-        for (int i = 0; i < hearts; i++) {
-            int localX = STARTING_X + 26 + 21 + (i % 10) * (ICON_SIZE - 1) + Mth.floor(i / 10f) * 4;
+        for (int i = 0; i < heartCount; i++) {
+            int localX = STARTING_X + 26 + 12 + (i % 10) * (ICON_SIZE - 1) + Mth.floor(i / 10f) * 4;
             int localY = baseY + Mth.floor(i / 10f) * (ICON_SIZE - 1);
-            if (lowHealth) localY += SHAKE_ANIM_RANDOM.nextInt(2);
+            if (data.isLowHealth) localY += SHAKE_ANIM_RANDOM.nextInt(2);
 
-            HEART_FILL drawHP = getHeartFill(i, (int) currentHealth);
-            HEART_FILL drawAbsorption = getHeartFill(i, absorption);
+            HEART_FILL drawHP = getHeartFill(i, data.healthData.health());
+            HEART_FILL drawAbsorption = getHeartFill(i, data.healthData.absorption());
 
             graphics.pose().pushPose();
-            graphics.pose().translate((float)localX, (float)localY, 0);
-            graphics.pose().scale(-1f, 1f, 1f);
-            drawHeart(graphics, 0, 0, false,
+            drawHeart(graphics, localX, localY, false,
                     null,
                     (drawHP.value != null ? VEHICLE_INDICATOR + drawHP.value : null),
                     (drawAbsorption.value != null ? ABSORPTION_INDICATOR + drawAbsorption.value : null)
@@ -345,7 +366,6 @@ public class PartyMenu {
             graphics.pose().popPose();
         }
         RenderSystem.disableBlend();
-        RenderSystem.enableCull();
     }
     private static void drawFood(GuiGraphics graphics) {
         Player player = (Player) PlayerHandler.getPlayerEntity();
@@ -359,7 +379,7 @@ public class PartyMenu {
         boolean shaking = foodData.getSaturationLevel() <= 0f && tick % (food * 3 + 1) == 0;
         SHAKE_ANIM_RANDOM.setSeed(tick * 4517L);
 
-        int baseY = STARTING_Y + 19;
+        int baseY = STARTING_Y + 19 + extraY;
 
         for (int i = 0; i < 10; i++) {
             int localX = STARTING_X + 26 + i * (ICON_SIZE - 1);
@@ -377,7 +397,7 @@ public class PartyMenu {
 
     private static void drawEffect(GuiGraphics graphics, MobEffectInstance effect, int position){
         int localX = STARTING_X + 102;
-        int localY = STARTING_Y + 10;
+        int localY = STARTING_Y + 10 + extraY;
 
         TextureAtlasSprite sprite = Minecraft.getInstance().getMobEffectTextures().get(effect.getEffect());
         Font font = Minecraft.getInstance().font;
