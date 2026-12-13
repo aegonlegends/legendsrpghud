@@ -12,16 +12,21 @@ import net.minecraft.world.entity.player.Player;
 import java.util.*;
 
 public class PetFinder {
-    private static final double WOLF_PRIORITY_RANGE = 16*16;
+    private PetFinder() {
+        /* This utility class should not be instantiated */
+    }
 
-    public static LivingEntity find(Player player) {
-        if (player.getVehicle() instanceof LivingEntity mount && mount.isAlive()) {
-            if (mount instanceof AbstractHorse)
+    private static final double WOLF_PRIORITY_RANGE = 16.0*16.0;
+
+    public static LivingEntity getHorse(Player player) {
+        if (player.getVehicle() instanceof LivingEntity mount && mount.isAlive() && mount instanceof AbstractHorse)
                 return mount;
-        }
+        return null;
+    }
 
+    public static List<LivingEntity> getClosePets(Player player) {
         ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) return null;
+        if (level == null) return Collections.emptyList();
 
         List<LivingEntity> owned = new ArrayList<>();
         for (Entity entity : level.entitiesForRendering()) {
@@ -33,6 +38,14 @@ public class PetFinder {
             }
         }
         owned.sort(Comparator.comparingDouble(e -> e.distanceToSqr(player)));
+        return owned;
+    }
+
+    public static LivingEntity find(Player player) {
+        LivingEntity horse = getHorse(player);
+        if (horse != null) return horse;
+
+        List<LivingEntity> owned = getClosePets(player);
 
         for (LivingEntity pet : owned) {
             if (pet instanceof Wolf && pet.distanceToSqr(player) <= WOLF_PRIORITY_RANGE) return pet;

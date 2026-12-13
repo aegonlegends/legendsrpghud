@@ -10,6 +10,9 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 @EventBusSubscriber(modid = LegendsRPGHUDClient.MODID, value = Dist.CLIENT)
 public class VanillaHudHider {
+    private VanillaHudHider() {
+        /* This utility class should not be instantiated */
+    }
 
     @SubscribeEvent
     public static void onLayerPre(RenderGuiLayerEvent.Pre event) {

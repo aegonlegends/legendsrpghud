@@ -37,6 +37,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 
 import net.minecraft.client.gui.GuiGraphics;
 
+import javax.annotation.Nullable;
 import java.util.*;
 
 @EventBusSubscriber(modid = LegendsRPGHUDClient.MODID, value = Dist.CLIENT)
@@ -240,10 +241,19 @@ public class PartyMenu {
           graphics.blit(HEARTS_ICONS.get(absorption), x, y, ICON_SIZE, ICON_SIZE, 0, 0, 36, 36, 36, 36);
     }
 
-    private static void drawHPBar(GuiGraphics graphics) {
+    private record HPBarData(
+            int heartCount,
+            int regenAnimationHeartIndex,
+            boolean isLowHealth,
+            boolean isBlinking,
+            HealthTracker.HealthData  healthData,
+            String heartEffectPrefix) {}
+
+    @Nullable
+    private static HPBarData getHPInfo(){
         Float maxHealth = PlayerHandler.getPlayerMaxHP();
         LivingEntity player = PlayerHandler.getPlayerEntity();
-        if(maxHealth == null || player == null) return;
+        if(maxHealth == null || player == null) return null;
 
         HealthData.update();
         float currentHealth = (float) HealthData.health();
@@ -251,9 +261,13 @@ public class PartyMenu {
         boolean blinking = HealthData.isBlinking();
 
         // Variant heart colors
-        String heartPrefix = player.hasEffect(MobEffects.POISON) ? "poisoned_"
-                : player.hasEffect(MobEffects.WITHER) ? "withered_"
-                : "";
+        String heartPrefix = "";
+        if (player.hasEffect(MobEffects.POISON))
+        {
+            heartPrefix = "poisoned_";
+        } else if (player.hasEffect(MobEffects.WITHER)) {
+            heartPrefix = "wither_";
+        }
 
         // Low HP Shake
         int tick = player.tickCount;
@@ -266,26 +280,32 @@ public class PartyMenu {
             regenAnimHeartIndex = tick % Mth.ceil(maxHealth + REGEN_CYCLE_PADDING);
         }
 
-        // TODO: Properly handle Max HP above 20.
         int hearts = Mth.ceil(maxHealth / 2f);
         int absorption = Mth.ceil(player.getAbsorptionAmount());
 
-        int baseY = STARTING_Y + 9;
+        return new HPBarData(hearts, regenAnimHeartIndex, lowHealth, blinking, new HealthTracker.HealthData((int) currentHealth, (int) previousHealth, absorption), heartPrefix);
+    }
 
+    private static void drawHPBar(GuiGraphics graphics) {
+        HPBarData data = getHPInfo();
+        if (data == null) return;
+
+        int baseY = STARTING_Y + 9;
         RenderSystem.enableBlend();
-        for (int i = 0; i < hearts; i++) {
+        // TODO: Properly handle Max HP above 20.
+        for (int i = 0; i < data.heartCount; i++) {
             int localX = STARTING_X + 26 + i * (ICON_SIZE - 1);
             int localY = baseY;
-            if (lowHealth) localY += SHAKE_ANIM_RANDOM.nextInt(2);
-            if (i == regenAnimHeartIndex) localY -= 2;
+            if (data.isLowHealth) localY += SHAKE_ANIM_RANDOM.nextInt(2);
+            if (i == data.regenAnimationHeartIndex) localY -= 2;
 
-            HEART_FILL drawPreviousHP = getHeartFill(i, (int) previousHealth);
-            HEART_FILL drawHP = getHeartFill(i, (int) currentHealth);
-            HEART_FILL drawAbsorption = getHeartFill(i, absorption);
+            HEART_FILL drawPreviousHP = getHeartFill(i, data.healthData.previousHealth());
+            HEART_FILL drawHP = getHeartFill(i, data.healthData.health());
+            HEART_FILL drawAbsorption = getHeartFill(i, data.healthData.absorption());
 
-            drawHeart(graphics, localX, localY, blinking,
-                    (drawPreviousHP.value != null ? heartPrefix + drawPreviousHP.value : null),
-                    (drawHP.value != null ? heartPrefix + drawHP.value : null),
+            drawHeart(graphics, localX, localY, data.isBlinking,
+                    (drawPreviousHP.value != null ? data.heartEffectPrefix + drawPreviousHP.value : null),
+                    (drawHP.value != null ? data.heartEffectPrefix + drawHP.value : null),
                     (drawAbsorption.value != null ? ABSORPTION_INDICATOR + drawAbsorption.value : null)
                     );
         }
@@ -397,19 +417,31 @@ public class PartyMenu {
         return ordered;
     }
 
-    private static void drawEffects(GuiGraphics graphics) {
+    @Nullable
+    private static EffectHelper.EffectLists getEffects(){
         EffectHelper.EffectLists effectLists = EffectHelper.getEffects(PlayerHandler.getPlayerEntity());
-        List<MobEffectInstance> effects = new ArrayList<>();
         List<MobEffectInstance> buffs = new ArrayList<>();
         List<MobEffectInstance> debuffs = new ArrayList<>();
         List<MobEffectInstance> neutrals;
 
-        assert effectLists != null;
+        if (effectLists == null) return null;
         if(effectLists.buffs() != null && !effectLists.buffs().isEmpty())
             buffs = prioritizeEffects(effectLists.buffs(), List.of(MobEffects.ABSORPTION));
         if(effectLists.debuffs() != null && !effectLists.debuffs().isEmpty())
             debuffs = prioritizeEffects(effectLists.debuffs(), List.of(MobEffects.POISON, MobEffects.WITHER));
         neutrals = effectLists.neutrals();
+        return new EffectHelper.EffectLists(buffs, debuffs, neutrals);
+    }
+
+    private static void drawEffects(GuiGraphics graphics) {
+        EffectHelper.EffectLists effectLists = getEffects();
+        if(effectLists == null) return;
+
+        List<MobEffectInstance> buffs = effectLists.buffs();
+        List<MobEffectInstance> debuffs = effectLists.debuffs();
+        List<MobEffectInstance> neutrals = effectLists.neutrals();
+
+        List<MobEffectInstance> effects = new ArrayList<>();
 
         int buffIterator;
         int debuffIterator;

@@ -27,10 +27,10 @@ public class HealthTracker {
         if(initialized){
             if (currentHealth < lastTickHealth) {
                 lastChangeMillis = now;
-                blinkEndTick = tick + 20;
+                blinkEndTick = tick + 20L;
             } else if (currentHealth > lastTickHealth) {
                 lastChangeMillis = now;
-                blinkEndTick = tick + 10;
+                blinkEndTick = tick + 10L;
             }
         }
         else {
@@ -62,4 +62,10 @@ public class HealthTracker {
 
     public int health() { return currentHealth; }
     public int previousHealth() { return lastDisplayedHealth; }
+
+    public record HealthData(
+            int health,
+            int previousHealth,
+            int absorption) {
+    }
 }
