@@ -77,7 +77,7 @@ public class PartyMenu {
             map.put(ABSORPTION_INDICATOR + shape,
                     ResourceLocation.fromNamespaceAndPath(LegendsRPGHUDClient.MODID, "textures/" + HEART_SPRITES_PATH + "absorption_" + shape + ".png"));
             map.put(VEHICLE_INDICATOR + shape,
-                    ResourceLocation.withDefaultNamespace(HEART_SPRITES_PATH + VEHICLE_INDICATOR + shape));
+                    ResourceLocation.withDefaultNamespace("textures/gui/sprites/" + HEART_SPRITES_PATH + VEHICLE_INDICATOR + shape + ".png"));
         }
         HEARTS_ICONS = Map.copyOf(map);
     }
@@ -250,7 +250,11 @@ public class PartyMenu {
         if(hp != null) {
             if (blinkingHP != null)
                 graphics.blitSprite(HEARTS_ICONS.get(hp + DAMAGED_INDICATOR), x, y, ICON_SIZE, ICON_SIZE);
-            graphics.blitSprite(HEARTS_ICONS.get(hp), x, y, ICON_SIZE, ICON_SIZE);
+            if(hp.startsWith(VEHICLE_INDICATOR)){
+                graphics.blit(HEARTS_ICONS.get(hp), x, y, ICON_SIZE, ICON_SIZE, 9, 0, -9, 9, 9, 9);
+            } else {
+                graphics.blitSprite(HEARTS_ICONS.get(hp), x, y, ICON_SIZE, ICON_SIZE);
+            }
         }
         if(absorption != null)
           graphics.blit(HEARTS_ICONS.get(absorption), x, y, ICON_SIZE, ICON_SIZE, 0, 0, 36, 36, 36, 36);
