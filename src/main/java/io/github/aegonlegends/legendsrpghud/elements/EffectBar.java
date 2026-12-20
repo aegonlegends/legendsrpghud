@@ -52,13 +52,14 @@ public class EffectBar {
     }
 
     public static void updateEffects() {
+        buffs.clear();
+        debuffs.clear();
+        neutrals.clear();
+
         Player player = (Player) PlayerHandler.getPlayerEntity();
         if (player == null) return;
 
         Iterator<MobEffectInstance> effects = player.getActiveEffects().iterator();
-        buffs.clear();
-        debuffs.clear();
-        neutrals.clear();
 
         if(!effects.hasNext()) return;
         MobEffectInstance effect;
@@ -102,42 +103,23 @@ public class EffectBar {
     }
 
     private static void drawEffects(GuiGraphics graphics){
-        MobEffectInstance effect;
-        int buffsCount = buffs.size();
-        int debuffsCount = debuffs.size();
-        int neutralsCount = neutrals.size();
+        List<List<MobEffectInstance>> groups = new ArrayList<>();
+        if (!buffs.isEmpty()) groups.add(buffs);
+        if (!neutrals.isEmpty()) groups.add(neutrals);
+        if (!debuffs.isEmpty()) groups.add(debuffs);
+        if (groups.isEmpty()) return;
 
-        int neutralX = STARTING_X - ((neutralsCount * ICON_SIZE) / 2);
-        int localX = neutralX - (buffsCount * SPACING);
-        int localY = STARTING_Y;
-        int i;
-
-        if(neutralsCount + debuffsCount > 0) // Space the different Effect
-            localX -= SPACING / 2;
-
-        for (i = 0; i < buffsCount; i++) {
-            effect = buffs.get(i);
-            int spacing = (SPACING * (i));
-            drawEffect(graphics, effect, localX + spacing, localY);
+        int count = buffs.size() + debuffs.size() + neutrals.size();
+        int gap = (SPACING / 2);
+        int totalWidth = (count - 1) * SPACING + ICON_SIZE + (groups.size() - 1) * gap;
+        int x = STARTING_X - totalWidth / 2;
+        for (List<MobEffectInstance> group : groups) {
+            for (MobEffectInstance effect : group) {
+                drawEffect(graphics, effect, x, STARTING_Y);
+                x += SPACING;
+            }
+            x += gap;
         }
 
-        for (i = 0; i < neutralsCount; i++) {
-            effect = neutrals.get(i);
-            int spacing = (SPACING * (i));
-            localX = neutralX + spacing;
-
-            drawEffect(graphics, effect, localX, localY);
-        }
-
-        localX = neutralX + (SPACING * (i)); // Set localX to the next effect slot after neutral Effects
-
-        if(neutralsCount + buffsCount > 0) // Space the different Effect clusters
-            localX += SPACING / 2;
-
-        for (i = 0; i < debuffsCount; i++) {
-            effect = debuffs.get(i);
-            int spacing = (SPACING * (i));
-            drawEffect(graphics, effect, localX + spacing, localY);
-        }
     }
 }
