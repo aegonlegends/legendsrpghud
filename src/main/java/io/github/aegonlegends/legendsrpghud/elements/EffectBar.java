@@ -43,6 +43,9 @@ public class EffectBar {
         event.registerAboveAll(
                 ResourceLocation.fromNamespaceAndPath(LegendsRPGHUDClient.MODID, "effects_bar"),
                 (graphics, deltaTracker) -> {
+                    if (Minecraft.getInstance().options.hideGui) {
+                        return;
+                    }
                     STARTING_X = graphics.guiWidth() / 2;
                     STARTING_Y = 3;
 

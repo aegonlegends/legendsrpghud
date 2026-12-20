@@ -116,6 +116,9 @@ public class PartyMenu {
         event.registerAboveAll(
                 ResourceLocation.fromNamespaceAndPath(LegendsRPGHUDClient.MODID, "party_menu"),
                 (graphics, deltaTracker) -> {
+                    if (Minecraft.getInstance().options.hideGui) {
+                        return;
+                    }
                     extraY = 0;
                     drawPlayer(graphics);
                     drawPet(graphics);
