@@ -67,7 +67,7 @@ public class PartyMenu {
         map.put("base", ResourceLocation.withDefaultNamespace(HEART_SPRITES_PATH + "container"));
         map.put("base" + DAMAGED_INDICATOR, ResourceLocation.withDefaultNamespace(HEART_SPRITES_PATH + "container_blinking"));
 
-        for (String variant : new String[]{"", "poisoned_", "withered_"}) {
+        for (String variant : new String[]{"", "poisoned_", "withered_", "frozen_"}) {
             for (String shape : new String[]{"full", "half"}) {
                 map.put(variant + shape,
                         ResourceLocation.withDefaultNamespace(HEART_SPRITES_PATH + variant + shape));
@@ -305,7 +305,9 @@ public class PartyMenu {
 
         // Variant heart colors
         String heartPrefix = "";
-        if (player.hasEffect(MobEffects.POISON))
+        if (player.isFullyFrozen()){
+            heartPrefix = "frozen_";
+        } else if (player.hasEffect(MobEffects.POISON))
         {
             heartPrefix = "poisoned_";
         } else if (player.hasEffect(MobEffects.WITHER)) {
