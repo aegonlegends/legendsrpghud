@@ -1,6 +1,7 @@
 package io.github.aegonlegends.legendsrpghud.elements;
 
-import io.github.aegonlegends.legendsrpghud.LegendsRPGHUDClient;
+import io.github.aegonlegends.legendsrpghud.ClientConfig;
+import io.github.aegonlegends.legendsrpghud.LegendsRPGHUD;
 import io.github.aegonlegends.legendsrpghud.utils.*;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.ChatFormatting;
@@ -42,18 +43,18 @@ import java.util.*;
 
 import static net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE;
 
-@EventBusSubscriber(modid = LegendsRPGHUDClient.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = LegendsRPGHUD.MODID, value = Dist.CLIENT)
 public class PartyMenu {
 
-    private static final int STARTING_X = 4;
-    private static final int STARTING_Y = 24;
+    private static int STARTING_X = 4;
+    private static int STARTING_Y = 24;
 
     private static final RandomSource SHAKE_ANIM_RANDOM = RandomSource.create();
     private static final float REGEN_CYCLE_PADDING = 5f;
     private static final int ICON_SIZE = 8;
 
     private static final ResourceLocation BACKGROUND =
-            ResourceLocation.fromNamespaceAndPath(LegendsRPGHUDClient.MODID, "textures/hud/backgrounds/partylist.png");
+            ResourceLocation.fromNamespaceAndPath(LegendsRPGHUD.MODID, "textures/hud/backgrounds/partylist.png");
     private static final Map<String, ResourceLocation> HEARTS_ICONS;
     private static final String DAMAGED_INDICATOR = "_blink";
     private static final String VEHICLE_INDICATOR = "vehicle_";
@@ -77,7 +78,7 @@ public class PartyMenu {
         }
         for (String shape : new String[]{"full", "half"}) {
             map.put(ABSORPTION_INDICATOR + shape,
-                    ResourceLocation.fromNamespaceAndPath(LegendsRPGHUDClient.MODID, "textures/" + HEART_SPRITES_PATH + "absorption_" + shape + ".png"));
+                    ResourceLocation.fromNamespaceAndPath(LegendsRPGHUD.MODID, "textures/" + HEART_SPRITES_PATH + "absorption_" + shape + ".png"));
             map.put(VEHICLE_INDICATOR + shape,
                     ResourceLocation.withDefaultNamespace("textures/gui/sprites/" + HEART_SPRITES_PATH + VEHICLE_INDICATOR + shape + ".png"));
         }
@@ -114,11 +115,13 @@ public class PartyMenu {
     @SubscribeEvent
     public static void drawMenu(RegisterGuiLayersEvent event) {
         event.registerAboveAll(
-                ResourceLocation.fromNamespaceAndPath(LegendsRPGHUDClient.MODID, "party_menu"),
+                ResourceLocation.fromNamespaceAndPath(LegendsRPGHUD.MODID, "party_menu"),
                 (graphics, deltaTracker) -> {
-                    if (Minecraft.getInstance().options.hideGui) {
+                    if (Minecraft.getInstance().options.hideGui || ClientConfig.DISPLAY_PARTY_MENU.isFalse()) {
                         return;
                     }
+                    STARTING_X = 4 + ClientConfig.PARTY_MENU_X.getAsInt();
+                    STARTING_Y = 24 + ClientConfig.PARTY_MENU_Y.getAsInt();
                     extraY = 0;
                     drawPlayer(graphics);
                     drawPet(graphics);

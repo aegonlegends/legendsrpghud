@@ -1,6 +1,7 @@
 package io.github.aegonlegends.legendsrpghud.elements;
 
-import io.github.aegonlegends.legendsrpghud.LegendsRPGHUDClient;
+import io.github.aegonlegends.legendsrpghud.ClientConfig;
+import io.github.aegonlegends.legendsrpghud.LegendsRPGHUD;
 import io.github.aegonlegends.legendsrpghud.utils.EffectHelper;
 import io.github.aegonlegends.legendsrpghud.utils.PlayerHandler;
 import io.github.aegonlegends.legendsrpghud.utils.TimeTextFormatter;
@@ -21,7 +22,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-@EventBusSubscriber(modid = LegendsRPGHUDClient.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = LegendsRPGHUD.MODID, value = Dist.CLIENT)
 public class EffectBar {
     private EffectBar() {
         /* This utility class should not be instantiated */
@@ -41,13 +42,13 @@ public class EffectBar {
     @SubscribeEvent
     public static void drawMenu(RegisterGuiLayersEvent event) {
         event.registerAboveAll(
-                ResourceLocation.fromNamespaceAndPath(LegendsRPGHUDClient.MODID, "effects_bar"),
+                ResourceLocation.fromNamespaceAndPath(LegendsRPGHUD.MODID, "effects_bar"),
                 (graphics, deltaTracker) -> {
-                    if (Minecraft.getInstance().options.hideGui) {
+                    if (Minecraft.getInstance().options.hideGui || ClientConfig.DISPLAY_EFFECT_BAR.isFalse()) {
                         return;
                     }
                     STARTING_X = graphics.guiWidth() / 2;
-                    STARTING_Y = 3;
+                    STARTING_Y = 3 + ClientConfig.EFFECT_BAR_Y.getAsInt();
 
                     updateEffects();
                     drawEffects(graphics);

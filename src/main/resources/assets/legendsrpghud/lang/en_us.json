@@ -1,0 +1,34 @@
+{
+  "legendsrpghud.configuration.title": "Legends RPG HUD Configs",
+
+  "legendsrpghud.configuration.vanilla_visibility": "Vanilla HUD Settings",
+  "legendsrpghud.configuration.vanilla_visibility.tooltip": "Toggles visibility of the Vanilla HUD elements",
+  "legendsrpghud.configuration.showPlayerHP": "Show Player HP",
+  "legendsrpghud.configuration.showPlayerHunger": "Show Player Hunger",
+  "legendsrpghud.configuration.showPlayerAir": "Show Player Air",
+  "legendsrpghud.configuration.showPlayerLvl": "Show Player Level",
+  "legendsrpghud.configuration.showMountHP": "Show Mount HP",
+  "legendsrpghud.configuration.showEffects": "Show Effects",
+
+  "legendsrpghud.configuration.hud_visibility": "HUD Visibility",
+  "legendsrpghud.configuration.hud_visibility.tooltip": "Toggles visibility of the new HUD elements in this mod",
+  "legendsrpghud.configuration.showPartyMenu": "Display Party Menu",
+  "legendsrpghud.configuration.showEffectBar": "Display Effect Bar",
+  "legendsrpghud.configuration.showArmorDurabilityBar": "Display Armor Durability Bar",
+  "legendsrpghud.configuration.showDisplayInventoryGrid": "Display Inventory Grid",
+
+  "legendsrpghud.configuration.hud_position": "HUD Position",
+  "legendsrpghud.configuration.hud_position.tooltip": "Adjust offsets for the HUD elements",
+  "legendsrpghud.configuration.partyMenuX": "Party Menu X",
+  "legendsrpghud.configuration.partyMenuY": "Party Menu Y",
+  "legendsrpghud.configuration.effectBarY": "Effect Bar Y",
+  "legendsrpghud.configuration.armorDurabilityX": "Armor Durability X",
+  "legendsrpghud.configuration.armorDurabilityY": "Armor Durability Y",
+  "legendsrpghud.configuration.inventoryGridX": "Inventory Grid X",
+  "legendsrpghud.configuration.inventoryGridY": "Inventory Grid Y",
+
+  "legendsrpghud.configuration.items": "Item List",
+  "legendsrpghud.configuration.logDirtBlock": "Log Dirt Block",
+  "legendsrpghud.configuration.magicNumberIntroduction": "Magic Number Text",
+  "legendsrpghud.configuration.magicNumber": "Magic Number"
+}

@@ -1,6 +1,7 @@
 package io.github.aegonlegends.legendsrpghud.elements;
 
-import io.github.aegonlegends.legendsrpghud.LegendsRPGHUDClient;
+import io.github.aegonlegends.legendsrpghud.ClientConfig;
+import io.github.aegonlegends.legendsrpghud.LegendsRPGHUD;
 import io.github.aegonlegends.legendsrpghud.utils.PlayerHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,7 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 
-@EventBusSubscriber(modid = LegendsRPGHUDClient.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = LegendsRPGHUD.MODID, value = Dist.CLIENT)
 public class InventoryGrid {
     private InventoryGrid() {}
 
@@ -30,9 +31,9 @@ public class InventoryGrid {
     @SubscribeEvent
     public static void drawMenu(RegisterGuiLayersEvent event) {
         event.registerAboveAll(
-                ResourceLocation.fromNamespaceAndPath(LegendsRPGHUDClient.MODID, "inventory_grid"),
+                ResourceLocation.fromNamespaceAndPath(LegendsRPGHUD.MODID, "inventory_grid"),
                 (graphics, deltaTracker) -> {
-                    if (Minecraft.getInstance().options.hideGui) {
+                    if (Minecraft.getInstance().options.hideGui || ClientConfig.DISPLAY_INVENTORY_GRID.isFalse()) {
                         return;
                     }
                     drawInventoryMap(graphics);
@@ -61,8 +62,8 @@ public class InventoryGrid {
         if (player == null) return;
         Inventory inv = player.getInventory();
 
-        int baseX = graphics.guiWidth() / 2 + 166;
-        int baseY = graphics.guiHeight() - 18;
+        int baseX = (graphics.guiWidth() / 2 + 166) + ClientConfig.INVENTORY_GRID_X.getAsInt();
+        int baseY = graphics.guiHeight() - 18  + ClientConfig.INVENTORY_GRID_Y.getAsInt();
         int cell = 4;
 
         for (int row = 0; row < 3; row++) { // 3 rows to ignore the hotbar

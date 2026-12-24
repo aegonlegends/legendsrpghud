@@ -1,6 +1,7 @@
 package io.github.aegonlegends.legendsrpghud.elements;
 
-import io.github.aegonlegends.legendsrpghud.LegendsRPGHUDClient;
+import io.github.aegonlegends.legendsrpghud.ClientConfig;
+import io.github.aegonlegends.legendsrpghud.LegendsRPGHUD;
 import io.github.aegonlegends.legendsrpghud.utils.PlayerHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -13,7 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 
-@EventBusSubscriber(modid = LegendsRPGHUDClient.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = LegendsRPGHUD.MODID, value = Dist.CLIENT)
 public class ArmorDurabilityBar {
 
     private ArmorDurabilityBar(){}
@@ -21,9 +22,9 @@ public class ArmorDurabilityBar {
     @SubscribeEvent
     public static void drawMenu(RegisterGuiLayersEvent event) {
         event.registerAboveAll(
-                ResourceLocation.fromNamespaceAndPath(LegendsRPGHUDClient.MODID, "armor_durability"),
+                ResourceLocation.fromNamespaceAndPath(LegendsRPGHUD.MODID, "armor_durability"),
                 (graphics, deltaTracker) -> {
-                    if (Minecraft.getInstance().options.hideGui) {
+                    if (Minecraft.getInstance().options.hideGui || ClientConfig.DISPLAY_ARMOR_DURABILITY_BAR.isFalse()) {
                         return;
                     }
                     drawArmorAndDurability(graphics);
@@ -37,8 +38,8 @@ public class ArmorDurabilityBar {
         EquipmentSlot[] armorSlots =
                 {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
 
-        int baseX = graphics.guiWidth() / 2 + 78;
-        int baseY = graphics.guiHeight() - 42;
+        int baseX = graphics.guiWidth() / 2 + 78 + ClientConfig.ARMOR_DURABILITY_X.getAsInt();
+        int baseY = graphics.guiHeight() - 42 + ClientConfig.ARMOR_DURABILITY_Y.getAsInt();
         int x = 0;
         int i = 0;
 
