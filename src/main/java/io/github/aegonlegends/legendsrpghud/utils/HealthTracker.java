@@ -5,14 +5,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
 public class HealthTracker {
-    private int lastTickHealth;
+    private int healthAtLastTick;
     private int lastDisplayedHealth;
-    private long lastChangeMillis;
-    private long blinkEndTick;
+    private long lastUpdate;
+    private long stopBlinkingAtTick;
     private boolean initialized = false;
 
     private int currentHealth;
-    private int tick;
+    private int currentTick;
 
     public void update() {
         Float hp = PlayerHandler.getPlayerHP();
@@ -21,43 +21,43 @@ public class HealthTracker {
             return;
         }
         currentHealth = Mth.ceil(hp);
-        tick = entity.tickCount;
+        currentTick = entity.tickCount;
         long now = Util.getMillis();
 
         if(initialized){
-            if (currentHealth < lastTickHealth) {
-                lastChangeMillis = now;
-                blinkEndTick = tick + 20L;
-            } else if (currentHealth > lastTickHealth) {
-                lastChangeMillis = now;
-                blinkEndTick = tick + 10L;
+            if (currentHealth < healthAtLastTick) {
+                lastUpdate = now;
+                stopBlinkingAtTick = currentTick + 20L;
+            } else if (currentHealth > healthAtLastTick) {
+                lastUpdate = now;
+                stopBlinkingAtTick = currentTick + 10L;
             }
         }
         else {
             lastDisplayedHealth = currentHealth;
-            lastTickHealth = currentHealth;
+            healthAtLastTick = currentHealth;
             initialized = true;
         }
 
-        if (now - lastChangeMillis > 1000L) {
+        if (now - lastUpdate > 1000L) {
             lastDisplayedHealth = currentHealth;
-            lastChangeMillis = now;
+            lastUpdate = now;
         }
-        lastTickHealth = currentHealth;
+        healthAtLastTick = currentHealth;
     }
 
     public void reset() {
         initialized = false;
-        lastTickHealth = 0;
+        healthAtLastTick = 0;
         lastDisplayedHealth = 0;
-        lastChangeMillis = 0;
-        blinkEndTick = 0;
+        lastUpdate = 0;
+        stopBlinkingAtTick = 0;
         currentHealth = 0;
-        tick = 0;
+        currentTick = 0;
     }
 
     public boolean isBlinking() {
-        return blinkEndTick > tick && (blinkEndTick - tick) / 3 % 2 == 1;
+        return stopBlinkingAtTick > currentTick && (stopBlinkingAtTick - currentTick) / 3 % 2 == 1;
     }
 
     public int health() { return currentHealth; }

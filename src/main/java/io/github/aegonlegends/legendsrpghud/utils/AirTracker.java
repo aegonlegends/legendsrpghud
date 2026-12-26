@@ -5,14 +5,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
 public class AirTracker {
-    private int lastTickAir;
+    private int airAtLastTick;
     private int lastDisplayedAir;
-    private long lastChangeMillis;
-    private long popEndTick;
+    private long lastUpdate;
+    private long popAnimationEndTick;
     private boolean initialized = false;
 
     private int currentAir;
-    private int tick;
+    private int currentTick;
     private final LivingEntity entity;
 
     public AirTracker(LivingEntity entity) {
@@ -26,40 +26,40 @@ public class AirTracker {
         int air = this.entity.getAirSupply();
 
         currentAir = Mth.ceil(air / 30f);
-        tick = entity.tickCount;
+        currentTick = entity.tickCount;
         long now = Util.getMillis();
 
         if (initialized) {
-            if(currentAir < lastTickAir) {
-                lastChangeMillis = now;
-                popEndTick = tick + 3L;
+            if(currentAir < airAtLastTick) {
+                lastUpdate = now;
+                popAnimationEndTick = currentTick + 3L;
             }
         }
         else {
             lastDisplayedAir = currentAir;
-            lastTickAir = currentAir;
+            airAtLastTick = currentAir;
             initialized = true;
         }
 
-        if (now - lastChangeMillis > 300L) {
+        if (now - lastUpdate > 300L) {
             lastDisplayedAir = currentAir;
-            lastChangeMillis = now;
+            lastUpdate = now;
         }
-        lastTickAir = currentAir;
+        airAtLastTick = currentAir;
     }
 
     public void reset() {
         initialized = false;
-        lastTickAir = 0;
+        airAtLastTick = 0;
         lastDisplayedAir = 0;
-        lastChangeMillis = 0;
-        popEndTick = 0;
+        lastUpdate = 0;
+        popAnimationEndTick = 0;
         currentAir = 0;
-        tick = 0;
+        currentTick = 0;
     }
 
     public boolean isPopping() {
-        return popEndTick > tick;
+        return popAnimationEndTick > currentTick;
     }
 
     public int air() { return currentAir; }
